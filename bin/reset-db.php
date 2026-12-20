@@ -13,6 +13,14 @@ if (
     )->fetchColumn() &&
     query('SELECT COUNT(*) FROM members WHERE is_staff = 1')->fetchColumn()
 ) {
+    // 既存の注文データを残したまま、後から増えた列を追加する。
+    $hasGiftFee = query(
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'gift_fee'",
+    )->fetchColumn();
+    if (!$hasGiftFee) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
+        echo "orders テーブルに gift_fee 列を追加しました。\n";
+    }
     exit("初期データを確認しました。\n");
 }
 $passfile = storageDir() . '/staff-password';

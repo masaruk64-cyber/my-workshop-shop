@@ -26,6 +26,9 @@ foreach ($rows as $row) {
 $address = input($_POST, 'address');
 $date = input($_POST, 'delivery_date');
 $note = input($_POST, 'note');
+$giftWrapInput = input($_POST, 'gift_wrap');
+$giftWrap = $giftWrapInput === '1';
+$shipping = shippingFee($subtotal);
 $tomorrow = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 $error = '';
 if ($post) {
@@ -34,6 +37,8 @@ if ($post) {
         $error = 'カートの内容を確認して、もう一度注文してください。';
     } elseif ($address === '' || mb_strlen($address) > 200 || mb_strlen($note) > 500) {
         $error = 'お届け先は200文字以内、配送メモは500文字以内で入力してください。';
+    } elseif (!in_array($giftWrapInput, ['', '1'], true)) {
+        $error = 'ギフト包装の有無を選び直してください。';
     } elseif ($date !== '' && (!$parsed || $parsed->format('Y-m-d') !== $date || $date < $tomorrow)) {
         $error = 'お届け希望日は明日以降の日付を選んでください。';
     } else {
@@ -46,6 +51,7 @@ if ($post) {
                 $address,
                 $date,
                 $note,
+                $giftWrap,
             );
             unset($_SESSION['cart'], $_SESSION['checkout']);
             redirect('/order.php?id=' . $id);
@@ -73,6 +79,9 @@ pageStart('注文手続き');
         </label>
         <label>配送メモ（任意）<textarea name="note" maxlength="500"><?= h($note) ?></textarea>
         </label>
+        <label><input type="checkbox" name="gift_wrap" value="1"<?= $giftWrap ? ' checked' : '' ?>>
+            お歳暮用ののし付きギフト包装にする（1注文につき<?= yen(giftWrapFee(true)) ?>）
+        </label>
         <p>決済方法は研修用ダミー決済です。</p>
         <button>注文を確定する</button>
     </form>
@@ -80,8 +89,11 @@ pageStart('注文手続き');
         <h2>注文内容</h2><?php foreach ($rows as $row): ?><p><?= h($row['name']) ?> × <?= $row['quantity'] ?>
             <b><?= yen($row['unit'] * $row['quantity']) ?></b></p>
         <?php endforeach; ?>
-        <p>送料 <b><?= yen(shippingFee($subtotal)) ?></b></p>
-        <p>お支払い合計 <strong><?= yen($subtotal + shippingFee($subtotal)) ?></strong></p>
+        <p>送料 <b><?= yen($shipping) ?></b></p>
+        <p>ギフト包装（のし付き） <b><?= yen(giftWrapFee($giftWrap)) ?></b></p>
+        <p>お支払い合計 <strong><?= yen($subtotal + $shipping + giftWrapFee($giftWrap)) ?></strong></p>
+        <p><?= $giftWrap ? '包装なしの場合' : 'ギフト包装を選んだ場合' ?>
+            <?= yen($subtotal + $shipping + giftWrapFee(!$giftWrap)) ?></p>
     </section>
 </div>
 <?php pageEnd(); ?>
