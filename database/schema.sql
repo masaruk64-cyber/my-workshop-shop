@@ -31,6 +31,9 @@ CREATE TABLE orders (
     subtotal BIGINT UNSIGNED NOT NULL,
     shipping INT UNSIGNED NOT NULL,
     gift_fee INT UNSIGNED NOT NULL DEFAULT 0,
+    cool_fee INT UNSIGNED NOT NULL DEFAULT 0,
+    discount INT UNSIGNED NOT NULL DEFAULT 0,
+    coupon_code VARCHAR(16) NOT NULL DEFAULT '',
     status VARCHAR(20) NOT NULL DEFAULT '受付済み',
     INDEX (member_id, id),
     FOREIGN KEY (member_id) REFERENCES members(id)

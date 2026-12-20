@@ -66,7 +66,10 @@ pageStart('カート');
     <?php endif; ?>
     <p>商品合計 <b><?= yen($subtotal) ?></b></p>
     <p>送料 <b><?= yen($shipping) ?></b></p>
-    <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
+    <?php $coolFee = coolDeliveryFee($rows); if ($coolFee > 0): ?>
+    <p>クール便（冷蔵商品を含むため） <b><?= yen($coolFee) ?></b></p>
+    <?php endif; ?>
+    <p>お支払い合計 <strong><?= yen($subtotal + $shipping + $coolFee) ?></strong></p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>
 <?php endif; pageEnd(); ?>

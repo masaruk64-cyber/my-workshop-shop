@@ -39,7 +39,8 @@ pageStart('注文・発送管理');
         <p><?= h($row['address']) ?>　希望日 <?= h($row['delivery_date'] ?? '指定なし') ?></p>
         <p><?= h($row['note']) ?></p>
         <?php if ($row['gift_fee'] > 0): ?><p>のし付きギフト包装あり</p><?php endif; ?>
-        <p><?= yen($row['subtotal'] + $row['shipping'] + $row['gift_fee']) ?>　<?= h($row['ordered_at']) ?></p>
+        <?php if ($row['cool_fee'] > 0): ?><p>クール便</p><?php endif; ?>
+        <p><?= yen($row['subtotal'] - $row['discount'] + $row['shipping'] + $row['cool_fee'] + $row['gift_fee']) ?>　<?= h($row['ordered_at']) ?></p>
     </div>
     <form class="inline" method="post"><?= csrfField() ?>
         <input type="hidden" name="id" value="<?= $row['id'] ?>">

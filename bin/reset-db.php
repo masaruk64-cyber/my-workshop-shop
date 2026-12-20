@@ -21,6 +21,20 @@ if (
         $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
         echo "orders テーブルに gift_fee 列を追加しました。\n";
     }
+    foreach ([
+        'cool_fee' => "INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee",
+        'discount' => "INT UNSIGNED NOT NULL DEFAULT 0 AFTER cool_fee",
+        'coupon_code' => "VARCHAR(16) NOT NULL DEFAULT '' AFTER discount",
+    ] as $column => $definition) {
+        $exists = query(
+            "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = ?",
+            [$column],
+        )->fetchColumn();
+        if (!$exists) {
+            $pdo->exec("ALTER TABLE orders ADD COLUMN $column $definition");
+            echo "orders テーブルに $column 列を追加しました。\n";
+        }
+    }
     exit("初期データを確認しました。\n");
 }
 $passfile = storageDir() . '/staff-password';
