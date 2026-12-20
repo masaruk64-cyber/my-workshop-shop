@@ -36,3 +36,14 @@ function couponDiscount(array $rows, string $coupon): int
     }
     return intdiv($eligible, 10);
 }
+
+// クール便。冷蔵の商品が1点でもあれば1注文につき税込330円（税抜300円、税率10%）。通常の送料が無料でもかかる。
+function coolDeliveryFee(array $rows): int
+{
+    foreach ($rows as $row) {
+        if ((int) $row['chilled'] === 1) {
+            return unitPrice(300, '雑貨');
+        }
+    }
+    return 0;
+}

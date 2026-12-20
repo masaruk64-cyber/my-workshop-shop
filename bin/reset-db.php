@@ -22,7 +22,8 @@ if (
         echo "orders テーブルに gift_fee 列を追加しました。\n";
     }
     foreach ([
-        'discount' => "INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee",
+        'cool_fee' => "INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee",
+        'discount' => "INT UNSIGNED NOT NULL DEFAULT 0 AFTER cool_fee",
         'coupon_code' => "VARCHAR(16) NOT NULL DEFAULT '' AFTER discount",
     ] as $column => $definition) {
         $exists = query(

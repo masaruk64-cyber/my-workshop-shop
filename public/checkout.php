@@ -38,6 +38,7 @@ try {
 }
 // 送料無料の判定は値引き後の税込商品合計で行う。
 $shipping = shippingFee($subtotal - $discount);
+$coolFee = coolDeliveryFee($rows);
 $applyOnly = $post && input($_POST, 'apply') === '1';
 $tomorrow = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 $error = '';
@@ -112,10 +113,13 @@ pageStart('注文手続き');
         <p>クーポン（<?= h($coupon) ?>） <b>-<?= yen($discount) ?></b></p>
         <?php endif; ?>
         <p>送料 <b><?= yen($shipping) ?></b></p>
+        <?php if ($coolFee > 0): ?>
+        <p>クール便（冷蔵商品を含むため） <b><?= yen($coolFee) ?></b></p>
+        <?php endif; ?>
         <p>ギフト包装（のし付き） <b><?= yen(giftWrapFee($giftWrap)) ?></b></p>
-        <p>お支払い合計 <strong><?= yen($subtotal - $discount + $shipping + giftWrapFee($giftWrap)) ?></strong></p>
+        <p>お支払い合計 <strong><?= yen($subtotal - $discount + $shipping + $coolFee + giftWrapFee($giftWrap)) ?></strong></p>
         <p><?= $giftWrap ? '包装なしの場合' : 'ギフト包装を選んだ場合' ?>
-            <?= yen($subtotal - $discount + $shipping + giftWrapFee(!$giftWrap)) ?></p>
+            <?= yen($subtotal - $discount + $shipping + $coolFee + giftWrapFee(!$giftWrap)) ?></p>
     </section>
 </div>
 <?php pageEnd(); ?>
