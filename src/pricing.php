@@ -16,3 +16,23 @@ function giftWrapFee(bool $giftWrap): int
 {
     return $giftWrap ? unitPrice(300, '雑貨') : 0;
 }
+
+// 年末クーポン。お酒を除いた商品の税込合計の10%（1円未満切り捨て）。送料・包装料は値引きしない。
+const SANUKI_COUPON = 'SANUKI10';
+
+function couponDiscount(array $rows, string $coupon): int
+{
+    if ($coupon === '') {
+        return 0;
+    }
+    if ($coupon !== SANUKI_COUPON) {
+        throw new DomainException('クーポンコードを確認してください。');
+    }
+    $eligible = 0;
+    foreach ($rows as $row) {
+        if ($row['tax_class'] !== 'お酒') {
+            $eligible += $row['unit'] * $row['quantity'];
+        }
+    }
+    return intdiv($eligible, 10);
+}

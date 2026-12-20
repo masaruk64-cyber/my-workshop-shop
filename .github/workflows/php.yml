@@ -10,30 +10,50 @@ permissions:
   contents: read
 
 jobs:
-  build:
-
+  check:
+    # 本番に見立てたお店（workshop/deploy/watch.php）は、この名前のチェックの結果だけを見る。
+    name: composer check
     runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: workshop
+          MARIADB_USER: shop
+          MARIADB_PASSWORD: local-shop
+          MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=3s
+          --health-timeout=4s
+          --health-retries=40
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: workshop
+      DB_USER: shop
+      DB_PASSWORD: local-shop
 
     steps:
     - uses: actions/checkout@v4
 
-    - name: Validate composer.json and composer.lock
-      run: composer validate --strict
-
-    - name: Cache Composer packages
-      id: composer-cache
-      uses: actions/cache@v3
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
       with:
-        path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-php-
+        php-version: "8.3"
+        extensions: mbstring, pdo_mysql
+        tools: composer:v2
+        coverage: none
 
     - name: Install dependencies
-      run: composer install --prefer-dist --no-progress
+      run: composer install --prefer-dist --no-progress --no-interaction
 
-    # Add a test script to composer.json, for instance: "test": "vendor/bin/phpunit"
-    # Docs: https://getcomposer.org/doc/articles/scripts.md
+    - name: Create the database tables
+      run: php bin/reset-db.php
 
-    # - name: Run test suite
-    #   run: composer run-script test
+    - name: Run composer check
+      run: composer check
